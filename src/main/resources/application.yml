@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: volte-fraud-engine
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/volte_fraud_db
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/fraud_events}
+
+  ai:
+    openai:
+      api-key: ${SPRING_AI_OPENAI_API_KEY:your-api-key-here}
+      chat:
+        options:
+          model: gpt-4o
+          temperature: 0.3
+
+# Fraud detection rule thresholds — externalised for easy tuning
+fraud:
+  rules:
+    call-pumping:
+      enabled: true
+      max-calls-per-hour: 500
+      window-minutes: 60
+    sim-cloning:
+      enabled: true
+      concurrent-session-window-seconds: 30
+    auth-failure:
+      enabled: true
+      max-failures-per-window: 5
+      window-minutes: 10
+    session-anomaly:
+      enabled: true
+      max-duration-seconds: 7200
+      min-success-ratio: 0.6
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.pradeep.fraudengine: DEBUG
+    org.springframework.ai: INFO
